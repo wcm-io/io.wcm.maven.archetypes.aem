@@ -349,10 +349,17 @@ else {
 
   // execute CONGA via maven
   def execCommand = isWindows ? ["cmd.exe", "/c", "mvn.cmd"] : ["mvn"]
-  def mavenSettings = request.mavenSession?.request?.userSettingsFile?.absolutePath
-  if (mavenSettings) {
+  def mavenSettingsFile = request.mavenSession?.request?.userSettingsFile
+  if (!mavenSettingsFile) {
+    // maven session is not available when executed from archetype:integration-test - fall back to its settings file
+    def testSettingsFile = System.getProperty("archetype.test.settingsFile")
+    if (testSettingsFile) {
+      mavenSettingsFile = new File(testSettingsFile)
+    }
+  }
+  if (mavenSettingsFile?.exists()) {
     execCommand.add("-s")
-    execCommand.add(mavenSettings)
+    execCommand.add(mavenSettingsFile.absolutePath)
   }
   execCommand.add("-f")
   execCommand.add("$rootDir/config-definition")
