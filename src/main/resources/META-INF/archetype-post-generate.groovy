@@ -359,7 +359,7 @@ else {
   }
   if (mavenSettingsFile?.exists()) {
     execCommand.add("-s")
-    execCommand.add(mavenSettingsFile.absolutePath)
+    execCommand.add(mavenSettingsFile.canonicalPath)
   }
   execCommand.add("-f")
   execCommand.add("$rootDir/config-definition")
