@@ -46,7 +46,10 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
-          maven-additional-args: -D"archetype.test.settingsFile=./.maven-settings.xml" -D"archetype.test.projectsDirectory=target/test-classes/projects-github" -D"grape.config=.grape-config.xml"
+          maven-additional-args: |
+            -Darchetype.test.settingsFile=./.maven-settings.xml
+            -Darchetype.test.projectsDirectory=target/test-classes/projects-github
+            -Dgrape.config=.grape-config.xml
 
       # TODO: temporary for pilot - remove after evaluation
       - name: Show origin of artifacts downloaded in this job

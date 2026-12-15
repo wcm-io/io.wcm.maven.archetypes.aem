@@ -24,7 +24,8 @@ jobs:
         with:
           java-version: 21
           maven-executable: ./mvnw
-          maven-additional-args: -Dmaven.test.skip=true
+          maven-additional-args: |
+            -Dmaven.test.skip=true
           sonatype-username: ${{ secrets.SONATYPE_USERNAME }}
           sonatype-password: ${{ secrets.SONATYPE_PASSWORD }}
           github-site-site-deploy-email: ${{ secrets.GH_SITE_DEPLOY_EMAIL }}
