@@ -106,10 +106,23 @@ def getLatestReleaseVersion(groupId, artifactId) {
     latestVersion = releaseVersions ? releaseVersions.last().toString() : null
   }
   else {
-    // fallback if Maven resolver is not available (e.g. in archetype:integration-test)
+    // fallback if Maven resolver is not available (e.g. in archetype:integration-test):
+    // try Google mirror of Maven Central first to reduce requests to Maven Central (rate limiting),
+    // and Maven Central for versions not yet synced to the mirror
     def groupPath = groupId.replace('.', '/')
-    def metadata = new XmlSlurper().parse("https://repo1.maven.org/maven2/${groupPath}/${artifactId}/maven-metadata.xml")
-    latestVersion = metadata.versioning.release.toString()
+    for (repoUrl in ["https://maven-central.storage-download.googleapis.com/maven2", "https://repo1.maven.org/maven2"]) {
+      def metadataUrl = "${repoUrl}/${groupPath}/${artifactId}/maven-metadata.xml"
+      try {
+        latestVersion = new XmlSlurper().parse(metadataUrl).versioning.release.toString()
+        if (latestVersion) {
+          println "Latest release version of ${groupId}:${artifactId}: ${latestVersion} (from ${metadataUrl})"
+          break
+        }
+      }
+      catch (Exception ex) {
+        println "Unable to read ${metadataUrl}: ${ex}"
+      }
+    }
   }
   if (!latestVersion) {
     throw new RuntimeException("Unable to resolve latest release version of ${groupId}:${artifactId}.")
