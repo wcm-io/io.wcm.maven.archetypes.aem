@@ -1,1 +1,1 @@
--f ../iotaCloudProject -U clean verify
+-f ../iotaCloudProject clean verify

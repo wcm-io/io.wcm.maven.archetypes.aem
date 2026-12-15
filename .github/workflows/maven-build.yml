@@ -1,6 +1,12 @@
-# Build validation
+# Build validation, and on develop: deploy snapshots to Sonatype OSS repository and deploy site to GitHub Pages
 
 name: Build
+
+# Cancel superseded builds of pull requests (e.g. after Renovate rebases).
+# Builds of other refs are queued instead, so a running deployment is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
   push:
@@ -30,8 +36,41 @@ jobs:
 
     steps:
       - name: Maven Build
-        uses: wcm-io-devops/github-action-maven-build@v1
+        # TODO: switch back to @v1 once released
+        uses: wcm-io-devops/github-action-maven-build@main
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
           maven-additional-args: -D"archetype.test.settingsFile=./.maven-settings.xml" -D"archetype.test.projectsDirectory=target/test-classes/projects-github"
+
+      # TODO: temporary for pilot - remove after evaluation
+      - name: Show origin of artifacts downloaded in this job
+        if: always()
+        run: |
+          find ~/.m2/repository -name _remote.repositories -mmin -120 -exec grep -hoE '>[^=]+=' {} + \
+            | sort | uniq -c || true
+        shell: bash
+
+  # Deploy only after a successful build, instead of in parallel to it
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Maven Deploy with Site
+        # TODO: switch back to @v1 once released
+        uses: wcm-io-devops/github-action-maven-deploy-site@main
+        with:
+          java-version: 21
+          maven-executable: ./mvnw
+          maven-additional-args: -Dmaven.test.skip=true
+          sonatype-username: ${{ secrets.SONATYPE_USERNAME }}
+          sonatype-password: ${{ secrets.SONATYPE_PASSWORD }}
+          github-site-site-deploy-email: ${{ secrets.GH_SITE_DEPLOY_EMAIL }}
+          github-site-site-deploy-name: ${{ secrets.GH_SITE_DEPLOY_NAME }}
+          github-site-site-deploy-username: ${{ secrets.GH_SITE_DEPLOY_USERNAME }}
+          github-site-site-deploy-password: ${{ secrets.GH_SITE_DEPLOY_PAT }}

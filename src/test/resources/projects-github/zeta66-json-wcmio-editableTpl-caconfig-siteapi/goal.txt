@@ -1,1 +1,1 @@
--f ../zeta66Project -U clean verify
+-f ../zeta66Project clean verify

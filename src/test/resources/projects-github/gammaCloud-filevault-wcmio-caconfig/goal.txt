@@ -1,1 +1,1 @@
--f ../gammacloudProject -U clean verify
+-f ../gammacloudProject clean verify

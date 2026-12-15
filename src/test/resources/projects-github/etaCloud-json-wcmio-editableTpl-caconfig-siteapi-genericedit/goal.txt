@@ -1,1 +1,1 @@
--f ../etacloudProject -U clean verify
+-f ../etacloudProject clean verify
