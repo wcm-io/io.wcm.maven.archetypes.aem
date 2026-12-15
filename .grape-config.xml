@@ -7,6 +7,8 @@
   Based on Groovy's defaultGrapeConfig.xml, but with the same repository order as .maven-settings.xml:
   the Google mirror of Maven Central first to reduce requests to Maven Central (rate limiting),
   and Maven Central as fallback for artifacts not yet synced to the mirror.
+  The "localm2" resolver of the default config is omitted on purpose: it claims an artifact as soon as
+  ~/.m2 contains its POM, and fails with "download failed" if the JAR is not there as well.
 -->
 <ivysettings>
   <settings defaultResolver="downloadGrapes"/>
@@ -17,7 +19,6 @@
         <ivy pattern="${user.home}/.groovy/grapes/[organisation]/[module]/ivy-[revision].xml"/>
         <artifact pattern="${user.home}/.groovy/grapes/[organisation]/[module]/[type]s/[artifact]-[revision](-[classifier]).[ext]"/>
       </filesystem>
-      <ibiblio name="localm2" root="${user.home.url}/.m2/repository/" checkmodified="true" changingPattern=".*" changingMatcher="regexp" m2compatible="true"/>
       <ibiblio name="google-maven-central" root="https://maven-central.storage-download.googleapis.com/maven2/" m2compatible="true"/>
       <ibiblio name="central" root="https://repo1.maven.org/maven2/" m2compatible="true"/>
     </chain>
