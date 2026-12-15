@@ -35,18 +35,28 @@ jobs:
           #  distribution: temurin
 
     steps:
+      # TODO: temporary for pilot - remove after evaluation
+      - name: Mark build start
+        run: touch "$RUNNER_TEMP/build-start-marker"
+        shell: bash
+
       - name: Maven Build
         # TODO: switch back to @v1 once released
         uses: wcm-io-devops/github-action-maven-build@main
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
-          maven-additional-args: -D"archetype.test.settingsFile=./.maven-settings.xml" -D"archetype.test.projectsDirectory=target/test-classes/projects-github"
+          maven-additional-args: -D"archetype.test.settingsFile=./.maven-settings.xml" -D"archetype.test.projectsDirectory=target/test-classes/projects-github" -D"grape.config=.grape-config.xml"
 
       # TODO: temporary for pilot - remove after evaluation
       - name: Show origin of artifacts downloaded in this job
         if: always()
         run: |
-          find ~/.m2/repository -name _remote.repositories -mmin -120 -exec grep -hoE '>[^=]+=' {} + \
-            | sort | uniq -c || true
+          echo "Maven artifacts downloaded in this job, by repository:"
+          find ~/.m2/repository -name _remote.repositories -newer "$RUNNER_TEMP/build-start-marker" \
+            -exec grep -hoE '>[^=]+=' {} + | sed -E 's/-[0-9a-f]{40}=$/=/' | sort | uniq -c || true
+          if [ -d ~/.groovy/grapes ]; then
+            echo "Groovy Grape dependencies, by resolver:"
+            find ~/.groovy/grapes -name 'ivydata-*.properties' -exec grep -h '^artifact.resolver=' {} + | sort | uniq -c || true
+          fi
         shell: bash
