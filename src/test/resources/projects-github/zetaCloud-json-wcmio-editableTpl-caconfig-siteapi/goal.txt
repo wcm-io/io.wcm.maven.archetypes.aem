@@ -1,1 +1,1 @@
--f ../zetacloudProject -U clean verify
+-f ../zetacloudProject clean verify

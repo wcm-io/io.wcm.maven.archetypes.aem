@@ -2,6 +2,12 @@
 
 name: Build
 
+# Cancel superseded builds of pull requests (e.g. after Renovate rebases).
+# Builds of other refs (e.g. develop) are queued instead, so every commit gets a complete build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     branches:
@@ -34,4 +40,7 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
-          maven-additional-args: -D"archetype.test.settingsFile=./.maven-settings.xml" -D"archetype.test.projectsDirectory=target/test-classes/projects-github"
+          maven-additional-args: |
+            -Darchetype.test.settingsFile=./.maven-settings.xml
+            -Darchetype.test.projectsDirectory=target/test-classes/projects-github
+            -Dgrape.config=.grape-config.xml

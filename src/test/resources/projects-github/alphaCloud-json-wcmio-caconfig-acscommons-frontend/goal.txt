@@ -1,1 +1,1 @@
--f ../alphacloudProject -U clean verify
+-f ../alphacloudProject clean verify

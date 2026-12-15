@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Groovy Grape (@Grab) configuration for CI builds, passed via -Dgrape.config=.grape-config.xml
+  (a path relative to the directory Maven is started in).
+
+  Grape resolves dependencies with its own Ivy resolvers and does not use .maven-settings.xml.
+  Based on Groovy's defaultGrapeConfig.xml, but with the same repository order as .maven-settings.xml:
+  the Google mirror of Maven Central first to reduce requests to Maven Central (rate limiting),
+  and Maven Central as fallback for artifacts not yet synced to the mirror.
+  The "localm2" resolver of the default config is omitted on purpose: it claims an artifact as soon as
+  ~/.m2 contains its POM, and fails with "download failed" if the JAR is not there as well.
+-->
+<ivysettings>
+  <settings defaultResolver="downloadGrapes"/>
+  <caches lockStrategy="artifact-lock-nio"/>
+  <resolvers>
+    <chain name="downloadGrapes" returnFirst="true">
+      <filesystem name="cachedGrapes">
+        <ivy pattern="${user.home}/.groovy/grapes/[organisation]/[module]/ivy-[revision].xml"/>
+        <artifact pattern="${user.home}/.groovy/grapes/[organisation]/[module]/[type]s/[artifact]-[revision](-[classifier]).[ext]"/>
+      </filesystem>
+      <ibiblio name="google-maven-central" root="https://maven-central.storage-download.googleapis.com/maven2/" m2compatible="true"/>
+      <ibiblio name="central" root="https://repo1.maven.org/maven2/" m2compatible="true"/>
+    </chain>
+  </resolvers>
+</ivysettings>

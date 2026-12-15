@@ -1,1 +1,1 @@
--f ../epsilon65Project -U clean verify
+-f ../epsilon65Project clean verify
