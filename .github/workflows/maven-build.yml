@@ -21,6 +21,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
+    env:
+      # Enable nodejs-proxy profile of central Maven settings (inherited by nested Maven builds as well)
+      WCMIO_NODEJS_PROXY: true
     strategy:
       matrix:
         java: [21, 25]
@@ -36,11 +39,10 @@ jobs:
 
     steps:
       - name: Maven Build
-        uses: wcm-io-devops/github-action-maven-build@v1
+        uses: wcm-io-devops/github-action-maven-build@v2
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
           maven-additional-args: |
-            -Darchetype.test.settingsFile=./.maven-settings.xml
             -Darchetype.test.projectsDirectory=target/test-classes/projects-github
             -Dgrape.config=.grape-config.xml
