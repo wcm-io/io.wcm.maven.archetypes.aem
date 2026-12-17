@@ -36,11 +36,10 @@ jobs:
 
     steps:
       - name: Maven Build
-        uses: wcm-io-devops/github-action-maven-build@v1
+        uses: wcm-io-devops/github-action-maven-build@feature/central-maven-settings
         with:
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
           maven-additional-args: |
-            -Darchetype.test.settingsFile=./.maven-settings.xml
             -Darchetype.test.projectsDirectory=target/test-classes/projects-github
             -Dgrape.config=.grape-config.xml
