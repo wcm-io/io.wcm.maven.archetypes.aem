@@ -43,3 +43,9 @@ jobs:
           maven-additional-args: |
             -Darchetype.test.projectsDirectory=target/test-classes/projects-github
             -Dgrape.config=.grape-config.xml
+          # Passed via MAVEN_ARGS, so they apply to the nested Maven builds of the archetype integration tests as well.
+          # Repeats the defaults of the action, and enables the nodejs-proxy profile of the central Maven settings.
+          maven-env-args: |
+            --ignore-transitive-repositories
+            -Daether.transport.http.retryHandler.serviceUnavailable=502,503,504
+            -Dwcmio.nodejs-proxy=true
