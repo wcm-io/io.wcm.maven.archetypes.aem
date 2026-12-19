@@ -16,9 +16,9 @@
     "@popperjs/core": "2.11.8"
   },
   "devDependencies": {
-    "@babel/core": "8.1.7",
+    "@babel/core": "8.1.8",
     "@babel/preset-env": "8.1.5",
-    "@babel/register": "8.1.5",
+    "@babel/register": "8.1.8",
     "aem-clientlib-generator": "2.0.4",
     "babel-loader": "10.1.1",
     "clean-webpack-plugin": "4.0.0",
