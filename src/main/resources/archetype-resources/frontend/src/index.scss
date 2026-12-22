@@ -1,3 +1,19 @@
+@use "sass:color";
+@use "sass:math";
+
+// Bootstrap 5 needs the integer channel functions removed in Sass 2.
+@function red($value) {
+  @return math.round(color.channel($value, "red", $space: rgb));
+}
+
+@function green($value) {
+  @return math.round(color.channel($value, "green", $space: rgb));
+}
+
+@function blue($value) {
+  @return math.round(color.channel($value, "blue", $space: rgb));
+}
+
 // Externals
 @import "~bootstrap/scss/bootstrap";
 
